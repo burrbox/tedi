@@ -95,13 +95,13 @@ export const team = [
 		instagram: "https://www.instagram.com/_sahaasra/",
 	},
 	{
-		name: "Veda Kodakandla",
+		name: "Andrea",
 		title: "Policy Specialist",
-		location: "Hopewell Junction, NY, USA",
-		image: "image_ch0dlq",
-		description: `Veda is currently a junior in high school, and enjoys spending her free time reading psychological thrillers, debating world topics through Model UN conferences, competing in various science topics in SciOly, and doing research on different types of environmental pollution. She hopes to major in bioengineering and entrepreneurship, and pursue a career as a healthcare entrepreneur.`,
-		instagram: "https://www.instagram.com/vedakodakandla22/",
-		email: "vedasrikodak@gmail.com",
+		location: "Beaumont, TX, USA",
+		image: "andreaTinetti_gaedce",
+		description: `Andrea is a recent college student who is studying Political Science. She’s intrigued by how policy can shape the world we live in, whether positively or negatively. Seeing the gradual negative impact of poor air quality in her heritage town of Monterrey, Mexico, she wants to devote her time to combating harmful environmental practices that go unchecked. In joining TEDI, she is committed to mitigating the detrimental effects through the use and understanding of policy and law to pair with her educational pursuit of becoming an immigration attorney. In her free time, she enjoys playing sports, music, reading, watching movies, and spending time with friends and family (preferably outside)!`,
+		instagram: "https://www.instagram.com/andrea.tinettii/",
+		email: "andreaetinetti@gmail.com",
 	},
 ] as {
 	name: string;

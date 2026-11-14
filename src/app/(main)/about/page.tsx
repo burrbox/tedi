@@ -60,17 +60,21 @@ function MemberCard({ member }: { member: (typeof directors)[number] }) {
 			data-aos-duration="300"
 		>
 			<div>
-				<CloudinaryClientWrapper
-					height={1080}
-					width={1080}
-					src={member.image}
-					alt={`An image of ${member.name}.`}
-					gravity="face"
-					crop="fill"
-					className="mb-4 h-72 w-full rounded-lg object-cover"
-				/>
+				{member.image && (
+					<CloudinaryClientWrapper
+						height={1080}
+						width={1080}
+						src={member.image}
+						alt={`An image of ${member.name}.`}
+						gravity="face"
+						crop="fill"
+						className="mb-4 h-72 w-full rounded-lg object-cover"
+					/>
+				)}
 				<h3 className="mb-1 text-lg font-bold text-stone-800 dark:text-stone-100">{member.name}</h3>
-				<h4 className="mb-1 text-sm font-medium text-green-600 dark:text-green-400">{member.title}</h4>
+				{member.title && (
+					<h4 className="mb-1 text-sm font-medium text-green-600 dark:text-green-400">{member.title}</h4>
+				)}
 				<p className="mb-2 flex items-center gap-1 text-sm text-stone-500 dark:text-stone-400">
 					<MapPinIcon className="h-4 w-4 shrink-0" />
 					<span>{member.location}</span>
