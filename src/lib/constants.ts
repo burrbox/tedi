@@ -95,7 +95,7 @@ export const team = [
 		instagram: "https://www.instagram.com/_sahaasra/",
 	},
 	{
-		name: "Andrea",
+		name: "Andrea Tinetti",
 		title: "Policy Specialist",
 		location: "Beaumont, TX, USA",
 		image: "andreaTinetti_gaedce",
