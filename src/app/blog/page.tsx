@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getPosts } from "@/lib/serverActions";
+import { getBlogPage } from "@/lib/serverActions";
 import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
 import { format } from "date-fns";
 import { type Metadata } from "next";
@@ -10,6 +10,7 @@ import { getPostAuthor } from "@/lib/utils";
 import { type WebPage, type WithContext } from "schema-dts";
 import { JsonLd } from "@/components/jsonLd";
 import { PenLine, ArrowRight } from "lucide-react";
+import BlogFeed from "./blogFeed";
 
 export const revalidate = 300;
 
@@ -36,11 +37,11 @@ const jsonLd: WithContext<WebPage> = {
 };
 
 export default async function Blog() {
-	const allPosts = await getPosts();
+	const { posts: latestPosts, nextCursor } = await getBlogPage();
 	const session = await auth();
 
-	const featuredPost = allPosts[0]!;
-	const posts = allPosts.slice(1);
+	const [featuredPost] = latestPosts;
+	const posts = featuredPost?.image ? latestPosts.slice(1) : latestPosts;
 
 	return (
 		<>
@@ -88,7 +89,7 @@ export default async function Blog() {
 			{/* Featured post */}
 			<section className="w-full bg-gradient-to-b from-white to-stone-50 py-8 dark:from-stone-950 dark:to-stone-900">
 				<div className="container mx-auto max-w-6xl px-4 sm:px-6">
-					{featuredPost.image && (
+					{featuredPost?.image && (
 						<div
 							className="relative overflow-hidden rounded-2xl shadow-xl"
 							style={{ height: "clamp(360px, 50vh, 560px)" }}
@@ -158,56 +159,7 @@ export default async function Blog() {
 				<div className="container mx-auto max-w-6xl px-4 sm:px-6">
 					<h2 className="mb-2 text-2xl font-bold tracking-tight text-stone-800 dark:text-stone-100">Recent Articles</h2>
 					<div className="mb-8 h-1 w-12 rounded-full bg-green-500" />
-					<div className="grid gap-8 sm:grid-cols-2">
-						{posts.map((post, postIndex) => (
-							<article
-								key={postIndex}
-								className="group flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-stone-700 dark:bg-stone-800"
-								data-aos="fade-up"
-								data-aos-delay="100"
-							>
-								{post.image && (
-									<Link className="block overflow-hidden" href={`/blog/${post.slug}`}>
-										<div className="relative h-48 w-full">
-											<Image
-												className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-												src={post.image}
-												fill
-												sizes="(max-width: 640px) 100vw, 50vw"
-												alt={post.title}
-											/>
-										</div>
-									</Link>
-								)}
-								<div className="flex flex-1 flex-col p-6">
-									<Link href={`/blog/${post.slug}`} className="hover:underline">
-										<h3 className="mb-2 text-lg font-semibold text-stone-800 dark:text-stone-100">{post.title}</h3>
-									</Link>
-									<p className="mb-4 flex-1 text-sm text-stone-500 dark:text-stone-400">{post.summary}</p>
-									<footer className="flex items-center gap-3">
-										<CloudinaryClientWrapper
-											className="shrink-0 rounded-full"
-											src={getPostAuthor(post).image ?? "utter"}
-											width={32}
-											height={32}
-											crop="thumb"
-											gravity="face"
-											alt={getPostAuthor(post).name ?? "Anonymous Author"}
-										/>
-										<div className="text-sm">
-											<span className="font-medium text-stone-700 dark:text-stone-200">
-												{getPostAuthor(post).name ?? "Anonymous Author"}
-											</span>
-											<span className="mx-1 text-stone-400">·</span>
-											<time className="text-stone-400 dark:text-stone-500" dateTime={post.createdAt.toISOString()}>
-												{format(post.createdAt, "MMM d, yyyy")}
-											</time>
-										</div>
-									</footer>
-								</div>
-							</article>
-						))}
-					</div>
+					<BlogFeed key={featuredPost?.slug} posts={posts} nextCursor={nextCursor} />
 				</div>
 			</section>
 		</>

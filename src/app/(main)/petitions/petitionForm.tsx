@@ -1,140 +1,107 @@
 "use client";
 
 import Loading from "@/components/loading";
-import { type petitions } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { savePetitionSignature } from "@/lib/serverActions";
 import { useState, type FormEvent } from "react";
 
-export default function PetitionForm({ petition }: { petition: (typeof petitions)[number] }) {
-	const [firstName, setFirstName] = useState("");
-	const [lastName, setLastName] = useState("");
-	const [email, setEmail] = useState("");
-	const [zipCode, setZipCode] = useState("");
-	const [message, setMessage] = useState("");
-
+export default function PetitionForm({ name, city }: { name: string; city: string }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [done, setDone] = useState(false);
-	const name = petition.name;
+	const [error, setError] = useState("");
+	const headingId = `${name}-form-title`;
+	const eligibilityId = `${name}-eligibility`;
 
-	if (petition.name === "coming-soon") {
+	const submitForm = async (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (isSubmitting) return;
+
+		const formData = new FormData(event.currentTarget);
+		setIsSubmitting(true);
+		setError("");
+		try {
+			const result = await savePetitionSignature(name, formData);
+			if (result.error) {
+				setError(result.error);
+			} else {
+				setDone(true);
+			}
+		} catch {
+			setError("We couldn’t save your signature. Please try again.");
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
+
+	if (done) {
 		return (
-			<div className="rounded-2xl bg-white text-center dark:bg-stone-800">
-				<div className="mx-4 py-4 lg:py-8">
-					<h1 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
-						Coming Soon
-					</h1>
-					<h2 className="text-wrap text-center text-lg text-blue-700 dark:text-blue-400">
-						Check back soon for new petitions!
-					</h2>
-				</div>
-			</div>
+			<p
+				role="status"
+				className="rounded-xl bg-white p-6 text-center font-medium text-green-700 shadow-sm dark:bg-stone-800 dark:text-green-400"
+			>
+				Thank you for signing the {city} petition!
+			</p>
 		);
 	}
 
-	const submitForm = async (event: FormEvent<HTMLFormElement>) => {
-		if (done || isSubmitting) return;
-		event.preventDefault();
-		setIsSubmitting(true);
-		await savePetitionSignature({ firstName, lastName, email, zipCode, message, name });
-		setIsSubmitting(false);
-		setDone(true);
-	};
-	if (done)
-		return (
-			<div className="rounded-2xl bg-white text-center dark:bg-stone-800">
-				<div className="mx-4 py-4 lg:py-8">
-					<h1 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
-						Thank You!
-					</h1>
-					<h2 className="text-wrap text-center text-lg text-blue-700 dark:text-blue-400">
-						Your support will help us create change
-					</h2>
-				</div>
-			</div>
-		);
 	return (
-		<form className="rounded-2xl bg-white dark:bg-stone-800" onSubmit={submitForm}>
-			<div className="mx-4 py-4 lg:py-8">
-				<h1 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
-					Sign Today!
-				</h1>
-				<h2 className="text-wrap text-center text-lg text-blue-700 dark:text-blue-400">{petition.callToAction}</h2>
-			</div>
-			<div className="mx-6 grid justify-center gap-3 md:flex-col lg:grid-cols-2 lg:grid-rows-3">
-				<div className="flex-col lg:col-span-1 lg:row-span-1">
-					<label className="text-blue-700 dark:text-blue-300">
-						First Name *
-						<input
-							name="firstName"
-							className="w-full rounded-md bg-blue-300 p-3 shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-700 dark:text-white dark:hover:bg-stone-800 dark:focus:bg-stone-800"
-							type="text"
-							required
-							value={firstName}
-							onChange={(event) => void setFirstName(event.target.value)}
-						/>
-					</label>
-				</div>
-				<div className="flex-col lg:col-span-1 lg:col-start-2 lg:row-span-1">
-					<label className="text-blue-700 dark:text-blue-300">
-						Last Name *
-						<input
-							name="lastName"
-							className="w-full rounded-md bg-blue-300 p-3 shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-700 dark:text-white dark:hover:bg-stone-800 dark:focus:bg-stone-800 dark:focus:text-white"
-							type="text"
-							required
-							value={lastName}
-							onChange={(event) => void setLastName(event.target.value)}
-						/>
-					</label>
-				</div>
-				<div className="flex-col lg:col-span-1 lg:col-start-1 lg:row-span-1">
-					<label className="text-blue-700 dark:text-blue-300">
-						Email *
-						<input
-							name="email"
-							className="w-full rounded-md bg-blue-300 p-3 shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-700 dark:text-white dark:hover:bg-stone-800 dark:focus:bg-stone-800 dark:focus:text-white"
-							type="email"
-							required
-							value={email}
-							onChange={(event) => void setEmail(event.target.value)}
-						/>
-					</label>
-				</div>
-				<div className="flex-col lg:col-span-1 lg:col-start-1 lg:row-span-1">
-					<label className="text-blue-700 dark:text-blue-300">
-						Zip Code *
-						<input
-							name="zipCode"
-							className="w-full rounded-md bg-blue-300 p-3 shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-700 dark:text-white dark:hover:bg-stone-800 dark:focus:bg-stone-800 dark:focus:text-white"
-							type="text"
-							required
-							value={zipCode}
-							onChange={(event) => void setZipCode(event.target.value)}
-						/>
-					</label>
-				</div>
-				<div className="col-span-1 col-start-2 row-span-2 row-start-2 flex-col">
-					<label className="text-blue-700 dark:text-blue-300">
-						Message (optional)
-						<textarea
-							name="message"
-							className="h-fit w-full resize-none rounded-md bg-blue-300 p-3 shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-700 dark:text-white dark:hover:bg-stone-800 dark:focus:bg-stone-800 dark:focus:text-white"
-							rows={5}
-							value={message}
-							onChange={(event) => void setMessage(event.target.value)}
-						/>
-					</label>
-				</div>
-			</div>
-			<div className="mx-3 flex justify-center py-10">
-				<button
-					type="submit"
-					disabled={isSubmitting || done}
-					className="w-4/5 cursor-pointer rounded-xl bg-blue-700 py-3 text-white duration-300 hover:bg-blue-600"
-				>
-					{isSubmitting ? <Loading className="m-auto" /> : "Sign"}
-				</button>
-			</div>
+		<form
+			aria-labelledby={headingId}
+			aria-describedby={eligibilityId}
+			className="space-y-5 rounded-xl bg-white p-5 shadow-sm sm:p-6 dark:bg-stone-800"
+			onSubmit={submitForm}
+		>
+			<h3 id={headingId} className="text-xl font-semibold text-green-700 dark:text-green-400">
+				Sign the {city} petition
+			</h3>
+			<p
+				id={eligibilityId}
+				className="rounded-md bg-green-50 p-3 text-sm text-green-900 dark:bg-green-950 dark:text-green-200"
+			>
+				<strong>{city} residents only.</strong> Please sign only if you live in {city}, Texas. We collect your address
+				to confirm residency.
+			</p>
+			<fieldset disabled={isSubmitting} className="grid min-w-0 gap-4 sm:grid-cols-2">
+				<label className="space-y-1 text-sm font-medium">
+					<span>First name *</span>
+					<Input name="firstName" autoComplete="given-name" maxLength={100} required />
+				</label>
+				<label className="space-y-1 text-sm font-medium">
+					<span>Last name *</span>
+					<Input name="lastName" autoComplete="family-name" maxLength={100} required />
+				</label>
+				<label className="space-y-1 text-sm font-medium sm:col-span-2">
+					<span>Email *</span>
+					<Input name="email" type="email" autoComplete="email" maxLength={254} required />
+				</label>
+				<label className="space-y-1 text-sm font-medium sm:col-span-2">
+					<span>Residential address *</span>
+					<Input name="address" placeholder="Street address, unit, city, and state" maxLength={300} required />
+				</label>
+				<label className="space-y-1 text-sm font-medium">
+					<span>ZIP code *</span>
+					<Input name="zipCode" autoComplete="postal-code" inputMode="numeric" maxLength={10} required />
+				</label>
+				<label className="space-y-1 text-sm font-medium sm:col-span-2">
+					<span>Message (optional)</span>
+					<Textarea name="message" maxLength={2000} rows={3} />
+				</label>
+			</fieldset>
+			{error && (
+				<p role="alert" className="text-sm text-red-700 dark:text-red-300">
+					{error}
+				</p>
+			)}
+			<Button
+				type="submit"
+				disabled={isSubmitting}
+				className="w-full bg-blue-700 text-white hover:bg-blue-800 dark:bg-blue-700 dark:text-white dark:hover:bg-blue-600"
+			>
+				{isSubmitting && <Loading className="mr-2" />}
+				{isSubmitting ? "Submitting…" : "Sign petition"}
+			</Button>
 		</form>
 	);
 }

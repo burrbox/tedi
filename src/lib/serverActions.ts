@@ -8,22 +8,43 @@ import Stripe from "stripe";
 import { env } from "@/env";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 import { JWT } from "google-auth-library";
+import { petitions } from "@/lib/petitions";
+
+const postSummaryFields = {
+	title: true,
+	summary: true,
+	slug: true,
+	image: true,
+	author: true,
+	editor: true,
+	createdAt: true,
+	updatedAt: true,
+} as const;
 
 export async function getPosts() {
 	return db.post.findMany({
 		orderBy: { createdAt: "desc" },
-		select: {
-			title: true,
-			summary: true,
-			slug: true,
-			image: true,
-			author: true,
-			editor: true,
-			createdAt: true,
-			updatedAt: true,
-		},
-		// omit: { content: true },
+		select: postSummaryFields,
 	});
+}
+
+const blogCursorSchema = z.object({ createdAt: z.date(), slug: z.string().min(1) });
+const blogPageSize = 8;
+
+export async function getBlogPage(cursor?: z.infer<typeof blogCursorSchema>) {
+	const before = blogCursorSchema.optional().parse(cursor);
+	const results = await db.post.findMany({
+		where: before && {
+			OR: [{ createdAt: { lt: before.createdAt } }, { createdAt: before.createdAt, slug: { lt: before.slug } }],
+		},
+		orderBy: [{ createdAt: "desc" }, { slug: "desc" }],
+		take: blogPageSize + 1,
+		select: postSummaryFields,
+	});
+	const posts = results.slice(0, blogPageSize);
+	const last = posts.at(-1);
+	const nextCursor = results.length > blogPageSize && last ? { createdAt: last.createdAt, slug: last.slug } : null;
+	return { posts, nextCursor };
 }
 
 export async function getPostsFull() {
@@ -77,16 +98,27 @@ export async function upsertArticle(
 	});
 }
 
-export async function savePetitionSignature(data: {
-	firstName: string;
-	lastName: string;
-	email: string;
-	zipCode: string;
-	message?: string;
-	name: string;
-}) {
+const petitionSignatureSchema = z.object({
+	firstName: z.string().trim().min(1).max(100),
+	lastName: z.string().trim().min(1).max(100),
+	email: z.string().trim().email().max(254),
+	address: z.string().trim().min(1).max(300),
+	zipCode: z
+		.string()
+		.trim()
+		.regex(/^\d{5}(-\d{4})?$/),
+	message: z.string().trim().max(2000).default(""),
+});
+
+export async function savePetitionSignature(name: string, formData: FormData) {
+	const petition = petitions.find((petition) => petition.name === name);
+	if (!petition) return { error: "This petition is unavailable." };
+
+	const signature = petitionSignatureSchema.safeParse(Object.fromEntries(formData));
+	if (!signature.success) return { error: "Please review the required fields and enter a valid email and ZIP code." };
+
 	try {
-		const privateKey = env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n").replace(/"/g, ""); // Remove any quotes
+		const privateKey = env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n").replace(/"/g, "");
 
 		const serviceAccountAuth = new JWT({
 			email: env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
@@ -95,26 +127,23 @@ export async function savePetitionSignature(data: {
 		});
 
 		const doc = new GoogleSpreadsheet(env.PETITION_SHEET_ID, serviceAccountAuth);
-		await doc.loadInfo(); // loads document properties and worksheets
-		const sheet = doc.sheetsByIndex[0]!; // or use `doc.sheetsById[id]` or `doc.sheetsByTitle[title]`
-		await sheet.addRow({ ...data, createdAt: new Date().toISOString() });
-	} catch (error) {
-		console.error("Error saving petition signature:", error);
-		throw new Error("Failed to save signature. Please try again later.");
-	}
+		await doc.loadInfo();
+		const sheet = doc.sheetsByIndex[0];
+		if (!sheet) throw new Error("Petition signature worksheet is missing");
 
-	// await db.petitionSignature.create({
-	// 	data: z
-	// 		.object({
-	// 			firstName: z.string().min(1).max(50),
-	// 			lastName: z.string().min(1).max(50),
-	// 			email: z.string().email(),
-	// 			zipCode: z.string().length(5),
-	// 			message: z.string().optional(),
-	// 			name: z.string(),
-	// 		})
-	// 		.parse(data),
-	// });
+		const row = { ...signature.data, name: petition.name, createdAt: new Date().toISOString() };
+		await sheet.loadHeaderRow();
+		const missingHeaders = Object.keys(row).filter((header) => !sheet.headerValues.includes(header));
+		if (missingHeaders.length) throw new Error(`Missing signature columns: ${missingHeaders.join(", ")}`);
+		await sheet.addRow(row, { raw: true, insert: true });
+		return { error: null };
+	} catch (error) {
+		console.error(
+			`Error saving ${petition.name} petition signature:`,
+			error instanceof Error ? error.message : "Unknown error",
+		);
+		return { error: "We couldn’t save your signature. Please try again." };
+	}
 }
 
 export async function saveJoinUsForm(data: {

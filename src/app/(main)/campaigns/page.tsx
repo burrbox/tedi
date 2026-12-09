@@ -2,10 +2,13 @@ import { type Metadata } from "next";
 import { getCldOgImageUrl, getCldImageUrl } from "next-cloudinary";
 import { env } from "@/env";
 import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import Image from "next/image";
 import Link from "next/link";
 import CampaignsCarousel from "./campaignsCarousel";
 import { SectionBadge } from "@/components/ui/section-badge";
 import { CityRankings } from "@/components/campaigns/city-rankings";
+import cedarCreekPhoto from "@/assets/campaigns/cedar-creek.webp";
+import sanAntonioPhoto from "@/assets/campaigns/san-antonio.webp";
 
 export const metadata: Metadata = {
 	title: "Campaigns",
@@ -26,6 +29,30 @@ export const metadata: Metadata = {
 	},
 };
 
+const localCampaigns = [
+	{
+		city: "San Antonio",
+		description:
+			"TEDI’s San Antonio policy team is calling for a Data Center Development Policy that protects air and water in West San Antonio, particularly near Westover Hills and Potranco Road. The team wants the city to limit unnecessary diesel generator testing, require public reporting on emissions and water use, and conduct regular compliance reviews. It also wants residents to have a meaningful role in reviewing proposed projects and raising concerns.",
+		photo: sanAntonioPhoto,
+		alt: "Henry B. González Convention Center in San Antonio",
+		credit: "David R. Tribble via Wikimedia Commons",
+		creditUrl: "https://commons.wikimedia.org/wiki/File:SanAntonio-Henry-B-Gonzalez-Center-1608.jpg",
+		license: { name: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0/" },
+		petitionUrl: "/petitions#san-antonio",
+	},
+	{
+		city: "Houston",
+		description:
+			"TEDI’s Houston policy team is supporting Cedar Creek residents in Bastrop County as EdgeConneX develops data centers along FM 535. The team is reviewing the project’s water service agreement and helping residents share concerns about water use and electricity reliability at public hearings. It is also advocating for water conservation, public reporting on water and electricity use, and clear agreements on who pays for infrastructure upgrades.",
+		photo: cedarCreekPhoto,
+		alt: "A wooded shoreline reflected in a lake in Bastrop County",
+		credit: "THLA Staff, ‘Explore Bastrop County!’",
+		creditUrl: "https://texaslodging.com/explore-bastrop-county/",
+		petitionUrl: "/petitions#houston",
+	},
+];
+
 export default function Campaigns() {
 	return (
 		<>
@@ -38,6 +65,59 @@ export default function Campaigns() {
 				<div className="container relative z-10 py-32 text-center" data-aos="fade-in">
 					<h1 className="mb-4 text-5xl font-bold text-white drop-shadow-md md:text-6xl">Campaigns</h1>
 					<p className="text-xl text-white/90 drop-shadow">Find out how you can help your local community</p>
+				</div>
+			</section>
+
+			<section className="w-full py-12 md:py-16" aria-labelledby="local-policy-campaigns">
+				<div className="container px-4 md:px-6">
+					<h2
+						id="local-policy-campaigns"
+						className="mb-6 text-3xl font-bold text-blue-600 md:text-4xl dark:text-blue-400"
+					>
+						Local Policy Campaigns
+					</h2>
+					<div className="grid gap-8 md:grid-cols-2">
+						{localCampaigns.map((campaign) => (
+							<article
+								key={campaign.city}
+								className="flex flex-col overflow-hidden rounded-xl bg-stone-50 shadow-sm dark:bg-stone-800"
+							>
+								<figure>
+									<Image
+										src={campaign.photo}
+										alt={campaign.alt}
+										sizes="(min-width: 768px) 45vw, 100vw"
+										className="aspect-[3/2] w-full object-cover"
+									/>
+									<figcaption className="px-5 pt-3 text-sm text-stone-600 dark:text-stone-300">
+										Photo by{" "}
+										<a href={campaign.creditUrl} className="underline">
+											{campaign.credit}
+										</a>
+										{campaign.license && (
+											<>
+												{" · "}
+												<a href={campaign.license.url} className="underline">
+													{campaign.license.name}
+												</a>
+												{" · Resized"}
+											</>
+										)}
+									</figcaption>
+								</figure>
+								<div className="flex flex-1 flex-col items-start gap-4 p-5 sm:p-6">
+									<h3 className="text-2xl font-semibold text-green-700 dark:text-green-400">{campaign.city}</h3>
+									<p className="text-stone-600 dark:text-stone-300">{campaign.description}</p>
+									<Link
+										href={campaign.petitionUrl}
+										className="mt-auto inline-flex min-h-10 items-center rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800"
+									>
+										Sign the {campaign.city} petition
+									</Link>
+								</div>
+							</article>
+						))}
+					</div>
 				</div>
 			</section>
 

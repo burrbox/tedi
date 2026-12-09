@@ -1,4 +1,4 @@
-import { petitions } from "@/lib/constants";
+import { petitions } from "@/lib/petitions";
 import PetitionForm from "./petitionForm";
 import PetitionSuggestionForm from "./petitionSuggestionForm";
 import { type Metadata } from "next";
@@ -79,37 +79,42 @@ export default function Petitions() {
 				<div className="container mx-auto w-full p-8" data-aos="fade-down">
 					<div className="flex flex-col gap-8">
 						{petitions.map((petition) => (
-							<div
+							<article
 								key={petition.name}
-								className="flex flex-col justify-center gap-6 rounded-2xl bg-white/80 p-6 backdrop-blur-sm dark:bg-stone-900/80"
+								id={petition.name}
+								aria-labelledby={`${petition.name}-title`}
+								className="flex scroll-mt-24 flex-col gap-6 rounded-2xl bg-white/80 p-4 backdrop-blur-sm sm:p-6 xl:flex-row dark:bg-stone-900/80"
 							>
-								{petition.name === "coming-soon" ? (
-									<div className="rounded-xl bg-white p-8 shadow-sm dark:bg-stone-800">
-										<h2 className="text-center text-2xl font-semibold text-green-700 dark:text-green-400">
-											{petition.title}
-										</h2>
-										<p className="mx-auto mt-4 max-w-2xl whitespace-pre-line text-center text-stone-600 dark:text-stone-300">
-											{petition.description}
-										</p>
-									</div>
-								) : (
-									<div className="flex flex-col justify-center gap-6 xl:flex-row">
-										<div className="basis-3/5">
-											<div className="h-full rounded-xl bg-white p-8 shadow-sm dark:bg-stone-800">
-												<h2 className="text-center text-2xl font-semibold text-green-700 dark:text-green-400">
-													{petition.title}
-												</h2>
-												<p className="mx-auto mt-4 whitespace-pre-line text-center text-stone-600 dark:text-stone-300">
-													{petition.description}
-												</p>
-											</div>
-										</div>
-										<div className="basis-2/5">
-											<PetitionForm petition={petition} />
-										</div>
-									</div>
-								)}
-							</div>
+								<div className="space-y-4 rounded-xl bg-white p-5 text-stone-600 shadow-sm sm:p-8 xl:basis-3/5 dark:bg-stone-800 dark:text-stone-300">
+									<h2
+										id={`${petition.name}-title`}
+										className="text-2xl font-semibold text-green-700 dark:text-green-400"
+									>
+										{petition.title}
+									</h2>
+									{petition.introduction.map((paragraph) => (
+										<p key={paragraph}>{paragraph}</p>
+									))}
+									<ul className="list-disc space-y-2 pl-6">
+										{petition.provisions.map(({ heading, text }) => (
+											<li key={text}>
+												{heading && <strong>{heading} </strong>}
+												{text}
+											</li>
+										))}
+									</ul>
+									<p>{petition.conclusion}</p>
+									<a
+										href={petition.policy.url}
+										className="inline-block font-medium text-blue-700 underline dark:text-blue-300"
+									>
+										{petition.policy.title}
+									</a>
+								</div>
+								<div className="xl:basis-2/5">
+									<PetitionForm name={petition.name} city={petition.city} />
+								</div>
+							</article>
 						))}
 					</div>
 				</div>
@@ -131,8 +136,8 @@ export default function Petitions() {
 							</h2>
 							<p className="text-lg text-stone-600 dark:text-stone-300">
 								We want to hear from you! Suggest environmental issues in your community that need attention. Whether
-								it&apos;s a local concern, state-wide policy, or national issue, your ideas help us create petitions that
-								make a real difference.
+								it&apos;s a local concern, state-wide policy, or national issue, your ideas help us create petitions
+								that make a real difference.
 							</p>
 							<ul className="space-y-3">
 								{[
