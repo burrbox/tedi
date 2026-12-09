@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function CTASection() {
 	return (
-		<section className="w-full bg-stone-100 py-12 md:py-24 lg:py-32 dark:bg-stone-800" data-aos="fade-in">
+		<section className="w-full bg-white py-12 md:py-24 lg:py-32 dark:bg-stone-900" data-aos="fade-in">
 			<div className="container px-4 md:px-6">
 				<div className="flex flex-col items-center justify-center space-y-6 text-center">
 					<div className="space-y-3">

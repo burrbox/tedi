@@ -12,7 +12,7 @@ const images = [
 ];
 export default function Carousel() {
 	return (
-		<section className="w-full" id="gallery">
+		<section className="w-full bg-stone-100 py-12 md:py-24 lg:py-32 dark:bg-stone-800" id="gallery">
 			<div
 				className="mx-auto flex flex-col items-center justify-center space-y-4 pb-6 text-center md:pb-12 lg:pb-16"
 				data-aos="fade-left"

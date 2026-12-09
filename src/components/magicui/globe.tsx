@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import createGlobe, { type COBEOptions } from "cobe";
 import { useSpring } from "react-spring";
 
@@ -44,11 +44,6 @@ export default function Globe({
 	phi?: number;
 	markers?: { name: string; location: [number, number] }[];
 }) {
-	let phi = 0;
-	// let theta = 0;
-	let currentPhi = 0;
-	let currentTheta = 0;
-	let width = 0;
 	const scale = useRef(configOverride?.scale ?? 1.1);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const focusRef = useRef([null, null] as [number | null, number | null]);
@@ -77,69 +72,86 @@ export default function Globe({
 		if (pointerInteracting.current !== null) {
 			const delta = clientX - pointerInteracting.current;
 			pointerInteractionMovement.current = delta;
-			api.start({ r: delta / 200 });
-		}
-	};
-
-	const onRender = useCallback(
-		(state: Record<string, number>) => {
-			console.log("rendering", scale);
-			state.scale = scale.current;
-			if (!pointerInteracting.current) phi += speed;
-			if (focusRef.current.includes(null)) {
-				state.phi = phi + r.get();
-			} else {
-				state.phi = currentPhi;
-				state.theta = currentTheta;
-				const [focusPhi, focusTheta] = focusRef.current;
-				const distPositive = (focusPhi! - currentPhi + TAU) % TAU;
-				const distNegative = (currentPhi - focusPhi! + TAU) % TAU;
-				// Control the speed
-				if (distPositive < distNegative) {
-					currentPhi += distPositive * 0.08;
-				} else {
-					currentPhi -= distNegative * 0.08;
-				}
-				currentTheta = currentTheta * 0.92 + focusTheta! * 0.08;
-			}
-			state.width = width * 2;
-			state.height = width * 2;
-		},
-		[pointerInteracting, phi, r, focusRef, width, scale],
-	);
-
-	const onResize = () => {
-		if (canvasRef.current) {
-			width = canvasRef.current.offsetWidth;
+			void api.start({ r: delta / 200 });
 		}
 	};
 
 	const [teamL, setTeamL] = useState("all");
 
 	useEffect(() => {
+		const canvas = canvasRef.current;
+		if (!canvas) return;
+
+		let phi = 0;
+		let currentPhi = 0;
+		let currentTheta = 0;
+		let width = 0;
+		let globe: ReturnType<typeof createGlobe> | undefined;
+
+		const onRender = (state: Record<string, number>) => {
+			state.scale = scale.current;
+			if (pointerInteracting.current === null) phi += speed;
+			const [focusPhi, focusTheta] = focusRef.current;
+			if (focusPhi === null || focusTheta === null) {
+				state.phi = phi + r.get();
+			} else {
+				state.phi = currentPhi;
+				state.theta = currentTheta;
+				const distPositive = (focusPhi - currentPhi + TAU) % TAU;
+				const distNegative = (currentPhi - focusPhi + TAU) % TAU;
+				if (distPositive < distNegative) {
+					currentPhi += distPositive * 0.08;
+				} else {
+					currentPhi -= distNegative * 0.08;
+				}
+				currentTheta = currentTheta * 0.92 + focusTheta * 0.08;
+			}
+			state.width = width * 2;
+			state.height = width * 2;
+		};
+
+		const onResize = () => {
+			width = canvas.offsetWidth;
+		};
+		const onWheel = (event: WheelEvent) => {
+			event.preventDefault();
+			scale.current = clamp(0.5, 3, scale.current + event.deltaY * -0.001);
+		};
+		const startRendering = () => {
+			if (globe) {
+				globe.toggle(true);
+				return;
+			}
+			onResize();
+			globe = createGlobe(canvas, {
+				...GLOBE_CONFIG,
+				...configOverride,
+				width: width * 2,
+				height: width * 2,
+				onRender,
+			});
+			canvas.style.opacity = "1";
+		};
+
+		const observer =
+			typeof IntersectionObserver !== "undefined"
+				? new IntersectionObserver(([entry]) => {
+						if (entry?.isIntersecting) startRendering();
+						else globe?.toggle(false);
+					})
+				: undefined;
+		if (observer) observer.observe(canvas);
+		else startRendering();
+
 		window.addEventListener("resize", onResize);
-		onResize();
-
-		const globe = createGlobe(canvasRef.current!, {
-			...GLOBE_CONFIG,
-			...configOverride,
-			width: width * 2,
-			height: width * 2,
-			onRender,
-		});
-
-		canvasRef.current!.addEventListener(
-			"wheel",
-			(e) => {
-				e.preventDefault();
-				scale.current = clamp(0.5, 3, scale.current + e.deltaY * -0.001);
-			},
-			{ passive: false },
-		);
-
-		setTimeout(() => (canvasRef.current!.style.opacity = "1"));
-		return () => globe.destroy();
-	}, []);
+		canvas.addEventListener("wheel", onWheel, { passive: false });
+		return () => {
+			observer?.disconnect();
+			window.removeEventListener("resize", onResize);
+			canvas.removeEventListener("wheel", onWheel);
+			globe?.destroy();
+		};
+	}, [configOverride, r, speed]);
 
 	return (
 		<div className="mx-6 grid items-stretch justify-center gap-2 lg:grid-cols-2">

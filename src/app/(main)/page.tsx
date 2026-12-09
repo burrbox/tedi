@@ -10,7 +10,7 @@ import { InitiativesSection } from "@/components/home/initiatives-section";
 import { FounderSection } from "@/components/home/founder-section";
 import { CampaignSection } from "@/components/home/campaign-section";
 import { ExpertInterviewsSection } from "@/components/home/expert-interviews-section";
-import { GlobeSection } from "@/components/home/globe-section";
+// import { GlobeSection } from "@/components/home/globe-section";
 import { CTASection } from "@/components/home/cta-section";
 import Carousel from "@/components/carousel";
 
@@ -71,7 +71,7 @@ export default function Home() {
 			<FounderSection />
 			<CampaignSection />
 			<ExpertInterviewsSection />
-			<GlobeSection />
+			{/* <GlobeSection /> */}
 			<Carousel />
 			<CTASection />
 		</div>

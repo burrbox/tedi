@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function MissionSection() {
 	return (
-		<section className="flex w-full items-center py-12 md:py-24">
+		<section className="flex w-full items-center bg-white py-12 md:py-24 dark:bg-stone-900">
 			<div className="container px-4 md:px-6">
 				<div className="mx-auto grid justify-center gap-6 lg:grid-cols-2 lg:gap-12">
 					<div className="flex flex-col justify-center space-y-6" data-aos="fade-right">
