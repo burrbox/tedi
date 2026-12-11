@@ -1,7 +1,7 @@
 import { type Metadata } from "next";
 import { env } from "@/env";
-import { getCldImageUrl, getCldOgImageUrl } from "next-cloudinary";
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { getCldOgImageUrl } from "next-cloudinary";
+import { CloudinaryBackdrop, CloudinaryImage } from "@/components/cloudinary-image";
 import Link from "next/link";
 import { toolkits } from "@/lib/constants";
 import { Download, Mail } from "lucide-react";
@@ -43,12 +43,10 @@ export default function Toolkit() {
 	return (
 		<>
 			{/* Hero */}
-			<section
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/tallForest" })})` }}
-				className="relative flex min-h-[45vh] w-screen items-center bg-cover bg-center bg-no-repeat"
-			>
+			<section className="relative isolate flex min-h-[45svh] w-full items-center bg-stone-800">
+				<CloudinaryBackdrop src="nature/tallForest" eager />
 				<div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/45 to-black/70" />
-				<div className="container relative z-10 py-32 text-center">
+				<div className="container relative z-10 px-4 py-20 text-center md:py-32">
 					<h1 className="mb-4 text-5xl font-bold text-white drop-shadow-md md:text-6xl">Toolkits</h1>
 					<p className="text-xl text-white/90 drop-shadow">
 						Free resources for anyone to take action in their communities
@@ -89,12 +87,13 @@ export default function Toolkit() {
 							<div className={`flex flex-col ${index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}`}>
 								{/* Image */}
 								<div className="shrink-0 md:w-56 lg:w-72">
-									<CloudinaryClientWrapper
+									<CloudinaryImage
 										className="h-56 w-full object-cover md:h-full"
 										src={toolkit.image}
 										alt={toolkit.alt}
-										width={288}
+										width={640}
 										height={400}
+										sizes="(min-width: 1024px) 288px, (min-width: 768px) 224px, calc(100vw - 34px)"
 									/>
 								</div>
 

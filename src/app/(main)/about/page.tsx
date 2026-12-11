@@ -1,11 +1,10 @@
 import { EnvelopeIcon, GlobeAmericasIcon, MapPinIcon } from "@heroicons/react/24/solid";
 import Link from "next/link";
 import { directors, team } from "@/lib/constants";
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { CloudinaryBackdrop, CloudinaryImage } from "@/components/cloudinary-image";
 import { GithubIcon, InstagramIcon, LinkedInIcon, TikTokIcon, TwitterXIcon } from "@/components/icons";
 import { env } from "@/env";
 import { type Metadata } from "next";
-import { getCldImageUrl } from "next-cloudinary";
 import type { WebPage, WithContext } from "schema-dts";
 import { JsonLd } from "@/components/jsonLd";
 
@@ -61,9 +60,10 @@ function MemberCard({ member }: { member: (typeof directors)[number] }) {
 		>
 			<div>
 				{member.image && (
-					<CloudinaryClientWrapper
-						height={1080}
-						width={1080}
+					<CloudinaryImage
+						height={640}
+						width={640}
+						sizes="(min-width: 1400px) 392px, (min-width: 1024px) calc((100vw - 14rem) / 3), (min-width: 768px) calc((100vw - 9.5rem) / 2), calc(100vw - 5rem)"
 						src={member.image}
 						alt={`An image of ${member.name}.`}
 						gravity="face"
@@ -128,12 +128,10 @@ export default function AboutPage() {
 			<JsonLd data={jsonLd} />
 
 			{/* Hero */}
-			<section
-				className="relative flex min-h-[55vh] w-screen items-center bg-cover bg-center bg-no-repeat"
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/mountainWide", gravity: "south" })})` }}
-			>
+			<section className="relative isolate flex min-h-[55svh] w-full items-center bg-stone-800">
+				<CloudinaryBackdrop src="nature/mountainWide" eager />
 				<div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/40 to-black/60" />
-				<div className="container relative z-10 py-32 text-center" data-aos="fade-down">
+				<div className="container relative z-10 px-4 py-20 text-center md:py-32">
 					<h1 className="mb-5 text-5xl font-bold text-white drop-shadow-md md:text-6xl">Our Mission</h1>
 					<p className="mx-auto max-w-3xl text-lg text-white/90 drop-shadow">
 						The Environmental Defense Initiative is an international youth-led initiative dedicated to raising
@@ -164,10 +162,8 @@ export default function AboutPage() {
 
 			{/* Our Values */}
 			<section className="w-full">
-				<div
-					className="relative flex w-screen flex-col bg-cover bg-center bg-repeat"
-					style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/waterfall" })})` }}
-				>
+				<div className="relative isolate flex w-full flex-col bg-stone-800">
+					<CloudinaryBackdrop src="nature/waterfall" tall />
 					<div className="absolute inset-0 bg-black/50" />
 					<div className="relative z-10 container mx-auto px-4 py-20">
 						<h2 className="mb-3 text-center text-3xl font-bold text-white">Our Values</h2>
@@ -230,7 +226,7 @@ export default function AboutPage() {
 
 					<div className="mx-auto mt-12 flex max-w-2xl items-center justify-center gap-12" data-aos="fade-in">
 						<div className="flex flex-col items-center gap-2">
-							<CloudinaryClientWrapper
+							<CloudinaryImage
 								src="partners/plantachange"
 								alt="Logo of Plant A Change"
 								width={120}
@@ -242,7 +238,7 @@ export default function AboutPage() {
 							</span>
 						</div>
 						<div className="flex flex-col items-center gap-2">
-							<CloudinaryClientWrapper
+							<CloudinaryImage
 								src="partners/plastic2brick"
 								alt="Logo of Plastic 2 Brick"
 								width={120}

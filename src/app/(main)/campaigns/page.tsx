@@ -1,7 +1,7 @@
 import { type Metadata } from "next";
-import { getCldOgImageUrl, getCldImageUrl } from "next-cloudinary";
+import { getCldOgImageUrl } from "next-cloudinary";
 import { env } from "@/env";
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { CloudinaryBackdrop, CloudinaryImage } from "@/components/cloudinary-image";
 import Image from "next/image";
 import Link from "next/link";
 import CampaignsCarousel from "./campaignsCarousel";
@@ -57,12 +57,10 @@ export default function Campaigns() {
 	return (
 		<>
 			{/* Hero */}
-			<section
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/cqdwyikqyeqqfwemsrek" })})` }}
-				className="relative flex min-h-[55vh] w-screen items-center bg-cover bg-center bg-no-repeat"
-			>
+			<section className="relative isolate flex min-h-[55svh] w-full items-center bg-stone-800">
+				<CloudinaryBackdrop src="nature/cqdwyikqyeqqfwemsrek" eager />
 				<div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/40 to-black/65" />
-				<div className="container relative z-10 py-32 text-center" data-aos="fade-in">
+				<div className="container relative z-10 px-4 py-20 text-center md:py-32">
 					<h1 className="mb-4 text-5xl font-bold text-white drop-shadow-md md:text-6xl">Campaigns</h1>
 					<p className="text-xl text-white/90 drop-shadow">Find out how you can help your local community</p>
 				</div>
@@ -86,7 +84,7 @@ export default function Campaigns() {
 									<Image
 										src={campaign.photo}
 										alt={campaign.alt}
-										sizes="(min-width: 768px) 45vw, 100vw"
+										sizes="(min-width: 1400px) 663px, (min-width: 768px) calc(50vw - 37px), calc(100vw - 34px)"
 										className="aspect-[3/2] w-full object-cover"
 									/>
 									<figcaption className="px-5 pt-3 text-sm text-stone-600 dark:text-stone-300">
@@ -124,9 +122,10 @@ export default function Campaigns() {
 			{/* Sustainable Merchandise */}
 			<section className="w-full pt-6 md:pt-12">
 				<div className="container grid items-center gap-8 px-4 py-10 md:px-6 lg:grid-cols-2 lg:gap-12">
-					<CloudinaryClientWrapper
+					<CloudinaryImage
 						src="tshirtcampaign_n1edai"
 						width="600"
+						sizes="(min-width: 1300px) 600px, (min-width: 1024px) calc(50vw - 48px), (min-width: 648px) 600px, calc(100vw - 32px)"
 						height="600"
 						alt="Sustainable merchandise including eco-friendly t-shirts and tote bags"
 						className="mx-auto aspect-video overflow-hidden rounded-xl object-cover shadow-lg sm:w-full"
@@ -203,9 +202,10 @@ export default function Campaigns() {
 							their own community initiatives.
 						</p>
 					</div>
-					<CloudinaryClientWrapper
+					<CloudinaryImage
 						src="nature/qneh8sn9n3xcb9daktfj"
 						width="600"
+						sizes="(min-width: 1300px) 600px, (min-width: 1024px) calc(50vw - 48px), (min-width: 648px) 600px, calc(100vw - 32px)"
 						height="400"
 						alt="College Sustainability Initiative - hands drawing peace signs with chalk on pavement"
 						className="mx-auto aspect-video overflow-hidden rounded-xl object-cover shadow-lg sm:w-full"
@@ -244,9 +244,10 @@ export default function Campaigns() {
 			{/* Pollinator Campaign */}
 			<section className="w-full pt-6 md:pt-12">
 				<div className="container grid items-center gap-8 px-4 py-10 md:px-6 lg:grid-cols-2 lg:gap-12">
-					<CloudinaryClientWrapper
+					<CloudinaryImage
 						src="bee_fhkq1l"
 						width="600"
+						sizes="(min-width: 1300px) 600px, (min-width: 1024px) calc(50vw - 48px), (min-width: 648px) 600px, calc(100vw - 32px)"
 						height="400"
 						alt="A bee pollinator on a flower"
 						className="mx-auto aspect-video overflow-hidden rounded-xl object-cover shadow-lg sm:w-full"
@@ -313,9 +314,10 @@ export default function Campaigns() {
 							how you could host one yourself and double the impact!
 						</p>
 					</div>
-					<CloudinaryClientWrapper
+					<CloudinaryImage
 						src="other/xgusyuyln9ry0rhojhmx"
 						width="600"
+						sizes="(min-width: 1300px) 600px, (min-width: 1024px) calc(50vw - 48px), (min-width: 648px) 600px, calc(100vw - 32px)"
 						height="400"
 						alt="A sidewalk covered in chalk art"
 						className="mx-auto aspect-video overflow-hidden rounded-xl object-cover shadow-lg sm:w-full"

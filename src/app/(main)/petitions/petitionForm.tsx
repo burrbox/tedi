@@ -53,17 +53,20 @@ export default function PetitionForm({ name, city }: { name: string; city: strin
 			className="space-y-5 rounded-xl bg-white p-5 shadow-sm sm:p-6 dark:bg-stone-800"
 			onSubmit={submitForm}
 		>
-			<h3 id={headingId} className="text-xl font-semibold text-green-700 dark:text-green-400">
+			<h3 id={headingId} className="text-xl font-semibold text-stone-900 dark:text-stone-100">
 				Sign the {city} petition
 			</h3>
 			<p
 				id={eligibilityId}
-				className="rounded-md bg-green-50 p-3 text-sm text-green-900 dark:bg-green-950 dark:text-green-200"
+				className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100"
 			>
 				<strong>{city} residents only.</strong> Please sign only if you live in {city}, Texas. We collect your address
 				to confirm residency.
 			</p>
-			<fieldset disabled={isSubmitting} className="grid min-w-0 gap-4 sm:grid-cols-2">
+			<fieldset
+				disabled={isSubmitting}
+				className="grid min-w-0 gap-4 sm:grid-cols-2 [&_input]:border-stone-500 [&_textarea]:border-stone-500"
+			>
 				<label className="space-y-1 text-sm font-medium">
 					<span>First name *</span>
 					<Input name="firstName" autoComplete="given-name" maxLength={100} required />

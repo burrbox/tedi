@@ -1,64 +1,63 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { Mdx } from "@/components/mdx/mdx";
-// import RelatedPosts from "@/components/related-posts-02";
-import { getPost, getPosts } from "@/lib/serverActions";
+import { getPost } from "@/lib/serverActions";
 import { fullTeam } from "@/lib/constants";
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { CloudinaryImage } from "@/components/cloudinary-image";
 import { format } from "date-fns";
 import { env } from "@/env";
 import Link from "next/link";
-import { auth } from "@/server/auth";
 import { TwitterXIcon } from "@/components/icons";
 import { getPostAuthor, getPostEditor } from "@/lib/utils";
 import { type Article, type WithContext } from "schema-dts";
 import { JsonLd } from "@/components/jsonLd";
 import { Pencil, PenLine, ArrowRight } from "lucide-react";
 import { ViewTracker } from "./view-tracker";
+import { BlogEditorLink } from "../blogEditorLink";
 
-export const revalidate = 30;
+export const revalidate = 300;
 
-export async function generateStaticParams() {
-	return (await getPosts()).map((post) => ({
-		slug: post.slug,
-	}));
+const readPost = cache(getPost);
+
+export function generateStaticParams() {
+	// Cache each public article when first requested.
+	return [];
 }
 
-export async function generateMetadata(
-	{ params }: { params: { slug: string } },
-	_parent: ResolvingMetadata,
-): Promise<Metadata | undefined> {
-	const post = (await getPosts()).find((post) => post.slug === params.slug);
-
-	if (!post) return;
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+	const post = await readPost(params.slug);
+	if (!post) notFound();
 
 	const { title, summary: description } = post;
+	const author = getPostAuthor(post);
+	const url = new URL(`/blog/${encodeURIComponent(post.slug)}`, env.URL);
 
 	return {
 		title,
 		description,
-		alternates: { canonical: `${env.URL}/blog/${params.slug}` },
-		keywords: ["blog", "articles", "news", "environment", "climate", "sustainability"],
-		authors: [{ name: getPostAuthor(post)?.name ?? "Anonymous Author", url: getPostAuthor(post)?.website }],
+		alternates: { canonical: url },
+		authors: [{ name: author.name, url: author.website }],
 		openGraph: {
 			siteName: "The Environmental Defense Initiative",
 			type: "article",
 			title,
 			description,
-			url: `${env.URL}/blog/${params.slug}`,
+			url,
+			publishedTime: post.createdAt.toISOString(),
+			modifiedTime: post.updatedAt.toISOString(),
+			authors: [author.name],
 		},
 	};
 }
 
 export default async function SinglePost({ params }: { params: { slug: string } }) {
-	const post = await getPost(params.slug);
+	const post = await readPost(params.slug);
 	if (!post) notFound();
 
 	const author = getPostAuthor(post) ?? fullTeam[0]!;
 	const editor = getPostEditor(post) ?? fullTeam[0]!;
-
-	const session = await auth();
 
 	const jsonLd: WithContext<Article> = {
 		"@context": "https://schema.org",
@@ -69,62 +68,56 @@ export default async function SinglePost({ params }: { params: { slug: string } 
 		image: post.image ? post.image : undefined,
 		datePublished: post.createdAt.toISOString(),
 		dateModified: post.updatedAt.toISOString(),
+		mainEntityOfPage: new URL(`/blog/${encodeURIComponent(post.slug)}`, env.URL).href,
 	};
 
 	return (
 		<>
 			<JsonLd data={jsonLd} />
-			<ViewTracker slug={post.slug} initialViews={post.views ?? 0} />
 
 			{/* Hero image */}
-			{post.image && (
-				<div className="relative h-[50vh] min-h-[380px] w-full">
-					<Image
-						className="h-full w-full object-cover"
-						src={post.image}
-						fill
-						priority
-						alt={post.title}
-					/>
-					<div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
-					<div className="absolute bottom-0 left-0 right-0 px-4 pb-8 pt-16">
-						<div className="container mx-auto max-w-3xl">
-							<h1 className="mb-3 text-3xl font-bold leading-tight text-white drop-shadow md:text-4xl lg:text-5xl">
-								{post.title}
-							</h1>
-							<p className="mb-4 line-clamp-2 text-base text-white/80 md:text-lg">{post.summary}</p>
-							{/* Meta row */}
-							<div className="flex flex-wrap items-center gap-3">
-								<CloudinaryClientWrapper
-									className="shrink-0 rounded-full ring-2 ring-white/40"
-									src={author.image ?? "utter"}
-									width={32}
-									height={32}
-									crop="thumb"
-									gravity="face"
-									alt={author.name ?? "Anonymous Author"}
-								/>
-								<span className="text-sm text-white/90">
-									<span className="font-medium">{author.name ?? "Anonymous Author"}</span>
-									<span className="mx-2 opacity-60">·</span>
-									<time dateTime={post.createdAt.toISOString()}>{format(post.createdAt, "MMM d, yyyy")}</time>
-									<span className="mx-2 opacity-60">·</span>
-								</span>
-								<ViewTracker slug={post.slug} initialViews={post.views ?? 0} />
-								{session?.user && ["editor", "admin"].includes(session.user.role) && (
-									<Link
-										href={`/blog/admin/edit/${post.slug}`}
-										className="ml-auto flex items-center gap-1.5 rounded-md bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/25"
-									>
-										<Pencil className="h-3.5 w-3.5" />
-										Edit
-									</Link>
-								)}
-							</div>
+			<div className="relative isolate grid min-h-[clamp(300px,50svh,640px)] w-full bg-stone-800">
+				{post.image && (
+					<>
+						<Image className="-z-10 object-cover" src={post.image} fill sizes="100vw" priority alt="" />
+						<div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+					</>
+				)}
+				<div className="min-w-0 self-end break-words px-4 pb-8 pt-16">
+					<div className="container mx-auto max-w-3xl">
+						<h1 className="mb-3 text-3xl font-bold leading-tight text-white drop-shadow md:text-4xl lg:text-5xl">
+							{post.title}
+						</h1>
+						<p className="mb-4 line-clamp-2 text-base text-white/80 md:text-lg">{post.summary}</p>
+						{/* Meta row */}
+						<div className="flex flex-wrap items-center gap-3">
+							<CloudinaryImage
+								className="shrink-0 rounded-full ring-2 ring-white/40"
+								src={author.image ?? "utter"}
+								width={32}
+								height={32}
+								crop="thumb"
+								gravity="face"
+								alt={author.name ?? "Anonymous Author"}
+							/>
+							<span className="text-sm text-white/90">
+								<span className="font-medium">{author.name ?? "Anonymous Author"}</span>
+								<span className="mx-2 opacity-60">·</span>
+								<time dateTime={post.createdAt.toISOString()}>{format(post.createdAt, "MMM d, yyyy")}</time>
+								<span className="mx-2 opacity-60">·</span>
+							</span>
+							<ViewTracker slug={post.slug} initialViews={post.views ?? 0} />
+							<BlogEditorLink
+								href={`/blog/admin/edit/${post.slug}`}
+								className="ml-auto flex items-center gap-1.5 rounded-md bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/25"
+							>
+								<Pencil className="h-3.5 w-3.5" />
+								Edit
+							</BlogEditorLink>
 						</div>
 					</div>
 				</div>
-			)}
+			</div>
 
 			<section className="bg-white dark:bg-stone-950">
 				<div className="container mx-auto max-w-3xl px-4 py-10">
@@ -151,11 +144,7 @@ export default async function SinglePost({ params }: { params: { slug: string } 
 					</div>
 
 					{/* Article content */}
-					<article>
-						<div data-aos="fade-up">
-							<Mdx content={post.content} />
-						</div>
-					</article>
+					<Mdx content={post.content} />
 
 					{/* Divider */}
 					<hr className="my-10 border-stone-200 dark:border-stone-700" />

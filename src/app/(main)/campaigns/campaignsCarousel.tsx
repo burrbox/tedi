@@ -33,7 +33,8 @@ export default function CampaignsCarousel() {
 			</div>
 			<div className="container px-4 md:px-6">
 				<div className="max-w-6x w-full">
-					<Marquee pauseOnHover className="[--duration:20s]">
+					{/* Home scrolls seven equally sized photos in 20 seconds. */}
+					<Marquee pauseOnHover className="[--duration:calc(20s*15/7)]">
 						{images.map((image) => (
 							<CloudinaryClientWrapper
 								key={image}

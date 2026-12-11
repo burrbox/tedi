@@ -10,21 +10,22 @@ import { InitiativesSection } from "@/components/home/initiatives-section";
 import { FounderSection } from "@/components/home/founder-section";
 import { CampaignSection } from "@/components/home/campaign-section";
 import { ExpertInterviewsSection } from "@/components/home/expert-interviews-section";
-// import { GlobeSection } from "@/components/home/globe-section";
 import { CTASection } from "@/components/home/cta-section";
 import Carousel from "@/components/carousel";
 
+const description =
+	"The Environmental Defense Initiative is a youth-led nonprofit advancing environmental protection through campaigns, petitions, and education.";
+
 export const metadata: Metadata = {
-	title: "Home",
-	description: "Welcome to The Environmental Defense Initiative.",
-	keywords: ["environment", "climate", "sustainability", "advocacy"],
-	alternates: { canonical: env.URL },
+	title: { absolute: "The Environmental Defense Initiative (TEDI)" },
+	description,
+	alternates: { canonical: "/" },
 	openGraph: {
 		type: "website",
 		siteName: "The Environmental Defense Initiative",
 		url: env.URL,
-		title: "Home - TEDI",
-		description: "Welcome to The Environmental Defense Initiative.",
+		title: "The Environmental Defense Initiative (TEDI)",
+		description,
 	},
 };
 
@@ -35,15 +36,15 @@ const jsonLd: WithContext<WebSite> = {
 	alternateName: ["TEDI"],
 	url: env.URL,
 	potentialAction: [
-		{ "@type": "JoinAction", target: { "@type": "EntryPoint", urlTemplate: `${env.URL}/join` } },
+		{ "@type": "JoinAction", target: { "@type": "EntryPoint", urlTemplate: new URL("/join-us", env.URL).href } },
 	],
 	sourceOrganization: {
 		"@type": "Organization",
 		name: "The Environmental Defense Initiative",
 		url: env.URL,
-		logo: getCldImageUrl({ src: "logo" }),
+		logo: getCldImageUrl({ src: "logo", width: 256 }),
 		foundingDate: "2023",
-		founders: [{ "@type": "Person", name: "Emma Mazzotta" }],
+		founder: { "@type": "Person", name: "Emma Mazzotta" },
 		contactPoint: {
 			"@type": "ContactPoint",
 			telephone: "8457979011",
@@ -71,7 +72,6 @@ export default function Home() {
 			<FounderSection />
 			<CampaignSection />
 			<ExpertInterviewsSection />
-			{/* <GlobeSection /> */}
 			<Carousel />
 			<CTASection />
 		</div>

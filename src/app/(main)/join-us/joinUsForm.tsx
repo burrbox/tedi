@@ -116,24 +116,27 @@ export default function JoinUsForm() {
 					</label>
 				</div>
 				<div className="flex-col lg:col-span-1 lg:col-start-1 lg:row-span-1">
-					<label className="text-blue-700 dark:text-blue-300">
+					<span id="gender-label" className="text-blue-700 dark:text-blue-300">
 						Gender *
-						<div className="w-full">
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild>
-									<p className="w-full rounded-md bg-blue-200 p-3 shadow-sm shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-800 dark:hover:bg-stone-700 dark:focus:bg-stone-800 dark:focus:text-white">
-										{gender.charAt(0).toUpperCase() + gender.slice(1)}
-									</p>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent>
-									<DropdownMenuItem onClick={() => setGender("male")}>Male</DropdownMenuItem>
-									<DropdownMenuItem onClick={() => setGender("female")}>Female</DropdownMenuItem>
-									<DropdownMenuItem onClick={() => setGender("other")}>Other</DropdownMenuItem>
-									<DropdownMenuItem onClick={() => setGender("rather not say")}>Prefer not to say </DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						</div>
-					</label>
+					</span>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<button
+								id="gender-value"
+								type="button"
+								aria-labelledby="gender-label gender-value"
+								className="w-full rounded-md bg-blue-200 p-3 text-left text-blue-700 shadow-sm shadow-blue-700 duration-200 hover:bg-blue-100 focus:bg-white dark:bg-stone-800 dark:text-blue-300 dark:hover:bg-stone-700 dark:focus:bg-stone-800 dark:focus:text-white"
+							>
+								{gender.charAt(0).toUpperCase() + gender.slice(1)}
+							</button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent>
+							<DropdownMenuItem onClick={() => setGender("male")}>Male</DropdownMenuItem>
+							<DropdownMenuItem onClick={() => setGender("female")}>Female</DropdownMenuItem>
+							<DropdownMenuItem onClick={() => setGender("other")}>Other</DropdownMenuItem>
+							<DropdownMenuItem onClick={() => setGender("rather not say")}>Prefer not to say</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
 				<div className="flex-col lg:col-span-1 lg:col-start-2 lg:row-span-1">
 					<label className="text-blue-700 dark:text-blue-300">
@@ -160,7 +163,7 @@ export default function JoinUsForm() {
 					</label>
 				</div>
 				<div className="flex-col lg:col-span-2 lg:col-start-1 lg:row-span-1">
-					<p className="text-blue-700 dark:text-blue-300">
+					<div className="text-blue-700 dark:text-blue-300">
 						Interested in starting your own group?{" "}
 						<Link
 							href="https://docs.google.com/document/d/142CpmF-1781azeozxo3eTYK0pSj8ON-H7xUfJ7szCSc/edit?usp=sharing"
@@ -190,7 +193,7 @@ export default function JoinUsForm() {
 								value={"No"}
 							/>
 						</div>
-					</p>
+					</div>
 				</div>
 
 				<div className="flex flex-col items-center justify-center lg:col-span-2 lg:col-start-1 lg:row-span-2">

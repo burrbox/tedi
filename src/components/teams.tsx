@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CloudinaryClientWrapper } from "./cloudinaryClientWrapper";
+import { CloudinaryImage } from "./cloudinary-image";
 
 export default function Teams({ team = "all" }: { team?: string }) {
 	return (
@@ -16,7 +16,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 							<span className="text-green-600 dark:text-green-400">defending the environment</span>. We currently have{" "}
 							<span className="text-green-600 dark:text-green-400">5 teams</span> spread out throughout the United
 							States, all making an <span className="text-green-600 dark:text-green-400">impact</span> on the world.
-							<CloudinaryClientWrapper
+							<CloudinaryImage
 								src="nature/oh93nln39npdtzsyettf"
 								className="mx-auto my-6 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 								alt="A calm stream in the forest"
@@ -44,7 +44,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 							Currently, the members of our group are most passionate about combatting projects causing{" "}
 							<span className="text-green-600 dark:text-green-400">deforestation</span> in our area.
 						</p>
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							src="IMG_4112_acmhvz"
 							className="mx-auto mt-7 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 							alt="Hudson Valley TEDI Group Photo"
@@ -57,7 +57,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 							Warrington, Pennslyvania
 						</h3>
 						<p>Check out our Warrington team!</p>
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							src="IMG_4112_acmhvz"
 							className="mx-auto mt-7 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 							alt="Hudson Valley TEDI Group Photo"
@@ -77,7 +77,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 							established across the world and taking a step closer in helping{" "}
 							<span className="text-green-600 dark:text-green-400">biodiversity in Ontario</span>.
 						</p>
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							src="other/q1fajpqmehsbe2ed3syz"
 							className="mx-auto mt-7 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 							alt="Hudson Valley TEDI Group Photo"
@@ -88,7 +88,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 					<div className={`grow ${team !== "Miami, FL" && "hidden"}`}>
 						<h3 className="py-4 text-center text-2xl font-medium text-green-600 dark:text-green-400">Miami, Florida</h3>
 						<p>Check out our Miami team!</p>
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							src="IMG_4112_acmhvz"
 							className="mx-auto mt-7 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 							alt="Hudson Valley TEDI Group Photo"
@@ -109,7 +109,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 							<span className="text-green-600 dark:text-green-400">reduce waste and promote sustainability</span> in
 							this welcoming community.
 						</p>
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							src="other/qw2ftns7yk73l5obju2c"
 							className="mx-auto mt-7 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 							alt="Hudson Valley TEDI Group Photo"
@@ -131,7 +131,7 @@ export default function Teams({ team = "all" }: { team?: string }) {
 							<span className="text-green-600 dark:text-green-400">hosting a clothing drive</span> as part of TEDI’s
 							triple F campaign!
 						</p>
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							src="other/l5mnqmfczkseryzrow4m"
 							className="mx-auto mt-7 aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 							alt="Hudson Valley TEDI Group Photo"

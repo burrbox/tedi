@@ -1,4 +1,4 @@
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { CloudinaryImage } from "@/components/cloudinary-image";
 import Link from "next/link";
 
 export function MissionSection() {
@@ -34,13 +34,14 @@ export function MissionSection() {
 							</Link>
 						</div>
 					</div>
-					<CloudinaryClientWrapper
+					<CloudinaryImage
 						src="nature/vu7xxkgfzwfykqg0yosl"
 						alt="An image of an ocean"
 						className="mx-auto justify-center rounded-xl shadow-xl"
 						data-aos="fade-left"
 						width={550}
 						height={550}
+						sizes="(min-width: 1148px) 550px, (min-width: 1024px) calc(50vw - 48px), (min-width: 582px) 550px, calc(100vw - 32px)"
 					/>
 				</div>
 			</div>

@@ -3,8 +3,7 @@ import PetitionForm from "./petitionForm";
 import PetitionSuggestionForm from "./petitionSuggestionForm";
 import { type Metadata } from "next";
 import { env } from "@/env";
-import { getCldImageUrl } from "next-cloudinary";
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { CloudinaryBackdrop, CloudinaryImage } from "@/components/cloudinary-image";
 import type { WebPage, WithContext } from "schema-dts";
 import { JsonLd } from "@/components/jsonLd";
 
@@ -36,12 +35,10 @@ export default function Petitions() {
 			<JsonLd data={jsonLd} />
 
 			{/* Hero */}
-			<section
-				className="relative flex min-h-[55vh] w-screen items-center bg-cover bg-center bg-no-repeat"
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/tallForest" })})` }}
-			>
+			<section className="relative isolate flex min-h-[55svh] w-full items-center bg-stone-800">
+				<CloudinaryBackdrop src="nature/tallForest" eager />
 				<div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/40 to-black/65" />
-				<div className="container relative z-10 py-32 text-center" data-aos="fade-in">
+				<div className="container relative z-10 px-4 py-20 text-center md:py-32">
 					<h1 className="mb-4 text-5xl font-bold text-white drop-shadow-md md:text-6xl">Petitions</h1>
 					<p className="text-xl text-white/90 drop-shadow">
 						Be the change you want to see in the world.
@@ -53,42 +50,42 @@ export default function Petitions() {
 
 			{/* Protest images */}
 			<section className="w-full bg-white dark:bg-stone-900">
-				<div className="flex flex-row justify-center gap-2 py-8">
-					<CloudinaryClientWrapper
+				<div className="grid grid-cols-2 gap-2 py-8">
+					<CloudinaryImage
 						src="other/many-signs"
 						alt="An image of a protest with many people holding various signs for environmental protection."
 						width="600"
 						height="300"
-						className="h-80 flex-1 rounded-lg object-cover shadow-md"
+						sizes="50vw"
+						className="h-40 w-full rounded-lg object-cover shadow-md sm:h-64 lg:h-80"
 					/>
-					<CloudinaryClientWrapper
+					<CloudinaryImage
 						src="other/act-now"
 						alt="An image of a protest. One of the protesters is holding a sign that reads '#ACTNOW'."
 						width="400"
 						height="300"
-						className="h-80 flex-1 rounded-lg object-cover shadow-md"
+						sizes="50vw"
+						className="h-40 w-full rounded-lg object-cover shadow-md sm:h-64 lg:h-80"
 					/>
 				</div>
 			</section>
 
 			{/* Active petitions */}
-			<section
-				className="flex min-h-[60vh] w-screen bg-cover bg-fixed bg-center bg-repeat py-16 xl:pt-28"
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/t7x9xmnsyqs2yetfpp3j" })})` }}
-			>
-				<div className="container mx-auto w-full p-8" data-aos="fade-down">
+			<section className="relative isolate flex min-h-[60svh] w-full bg-stone-700 py-16 xl:pt-28">
+				<CloudinaryBackdrop src="nature/t7x9xmnsyqs2yetfpp3j" sticky />
+				<div className="container mx-auto w-full p-3 sm:p-8">
 					<div className="flex flex-col gap-8">
 						{petitions.map((petition) => (
 							<article
 								key={petition.name}
 								id={petition.name}
 								aria-labelledby={`${petition.name}-title`}
-								className="flex scroll-mt-24 flex-col gap-6 rounded-2xl bg-white/80 p-4 backdrop-blur-sm sm:p-6 xl:flex-row dark:bg-stone-900/80"
+								className="flex scroll-mt-24 flex-col gap-6 rounded-2xl bg-white/90 p-4 sm:p-6 xl:flex-row dark:bg-stone-900/90"
 							>
 								<div className="space-y-4 rounded-xl bg-white p-5 text-stone-600 shadow-sm sm:p-8 xl:basis-3/5 dark:bg-stone-800 dark:text-stone-300">
 									<h2
 										id={`${petition.name}-title`}
-										className="text-2xl font-semibold text-green-700 dark:text-green-400"
+										className="text-2xl font-semibold text-stone-900 dark:text-stone-100"
 									>
 										{petition.title}
 									</h2>

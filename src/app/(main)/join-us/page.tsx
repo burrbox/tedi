@@ -1,7 +1,7 @@
+import { CloudinaryBackdrop } from "@/components/cloudinary-image";
 import Link from "next/link";
 import { type Metadata } from "next";
 import { env } from "@/env";
-import { getCldImageUrl } from "next-cloudinary";
 import type { WebPage, WithContext } from "schema-dts";
 import { JsonLd } from "@/components/jsonLd";
 import JoinUsForm from "./joinUsForm";
@@ -34,11 +34,9 @@ export default function JoinUsPage() {
 			<JsonLd data={jsonLd} />
 
 			{/* Membership form */}
-			<div
-				className="relative flex w-full flex-col bg-cover bg-fixed bg-center bg-repeat"
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/qmpzia6kmgjuld13zbhw" })})` }}
-			>
-				<div className="container mx-auto w-full py-16 md:py-24">
+			<div className="relative isolate flex w-full flex-col bg-stone-800">
+				<CloudinaryBackdrop src="nature/qmpzia6kmgjuld13zbhw" eager tall />
+				<div className="container mx-auto w-full px-4 py-16 md:py-24">
 					<div className="mx-auto max-w-2xl">
 						<div className="rounded-2xl bg-white shadow-xl dark:bg-stone-800">
 							<JoinUsForm />
@@ -62,14 +60,12 @@ export default function JoinUsPage() {
 				<div className="mx-auto mt-6 h-1 w-12 rounded-full bg-green-500" />
 			</div>
 
-			<div
-				className="relative flex min-h-[50vh] w-screen flex-col bg-cover bg-fixed bg-center bg-repeat"
-				style={{ backgroundImage: `url(${getCldImageUrl({ src: "nature/qneh8sn9n3xcb9daktfj" })})` }}
-			>
-				<div className="container mx-auto py-16">
+			<div className="relative isolate flex min-h-[50svh] w-full flex-col bg-stone-800">
+				<CloudinaryBackdrop src="nature/qneh8sn9n3xcb9daktfj" tall />
+				<div className="container mx-auto px-4 py-16">
 					<div className="mx-auto max-w-2xl">
-						<div className="rounded-2xl bg-white p-10 shadow-xl dark:bg-stone-800">
-							<h1 className="mb-4 text-center text-4xl font-bold text-green-700 dark:text-green-400">Join Our Team</h1>
+						<div className="rounded-2xl bg-white p-6 shadow-xl sm:p-10 dark:bg-stone-800">
+							<h2 className="mb-4 text-center text-4xl font-bold text-green-700 dark:text-green-400">Join Our Team</h2>
 							<p className="mb-8 text-center text-stone-600 dark:text-stone-300">
 								We are looking for motivated individuals with a passion for protecting the environment to join our team
 								at The Environmental Defense Initiative. Joining our team is an amazing opportunity to get involved with

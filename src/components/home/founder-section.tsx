@@ -1,4 +1,4 @@
-import { CloudinaryClientWrapper } from "@/components/cloudinaryClientWrapper";
+import { CloudinaryImage } from "@/components/cloudinary-image";
 
 export function FounderSection() {
 	return (
@@ -12,7 +12,7 @@ export function FounderSection() {
 						{`"TEDI was founded with the mission of inspiring youth activists to use their voices to inspire long-lasting sustainable change through education, initiative, and creativity. We believe that every individual on this Earth must do their part to keep our planet clean and fight for a sustainable future."`}
 					</blockquote>
 					<div className="flex items-center gap-4 pt-2">
-						<CloudinaryClientWrapper
+						<CloudinaryImage
 							height="64"
 							width="64"
 							src="TEDI Bio/x6q3sdgebdrhx2pb5b4k"
@@ -27,10 +27,11 @@ export function FounderSection() {
 						</div>
 					</div>
 				</div>
-				<CloudinaryClientWrapper
+				<CloudinaryImage
 					src="other/wq4nmeqsd2o4lf1rc4ly"
 					width="550"
 					height="450"
+				sizes="(min-width: 1138px) 550px, (min-width: 1024px) calc(50vw - 44px), (min-width: 582px) 550px, calc(100vw - 32px)"
 					alt="A local high school cleanup event"
 					className="mx-auto aspect-video overflow-hidden rounded-xl object-cover shadow-xl"
 					data-aos="fade-left"

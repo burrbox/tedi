@@ -1,16 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye } from "lucide-react";
 
 export function ViewTracker({ slug, initialViews }: { slug: string; initialViews: number }) {
 	const [views, setViews] = useState(initialViews);
+	const request = useRef<{ slug: string; views: Promise<number> }>();
 
 	useEffect(() => {
-		fetch(`/api/posts/${slug}/views`, { method: "POST" })
-			.then((r) => r.json())
-			.then((data: { views: number }) => setViews(data.views))
+		if (request.current?.slug !== slug) {
+			request.current = {
+				slug,
+				views: fetch(`/api/posts/${encodeURIComponent(slug)}/views`, { method: "POST" })
+					.then((response) => response.json() as Promise<{ views: number }>)
+					.then((data) => data.views),
+			};
+		}
+		let active = true;
+		void request.current.views
+			.then((count) => {
+				if (active) setViews(count);
+			})
 			.catch(() => null);
+		return () => {
+			active = false;
+		};
 	}, [slug]);
 
 	return (

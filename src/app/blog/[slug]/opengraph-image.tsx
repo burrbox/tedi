@@ -8,7 +8,7 @@ import { ImageResponse } from "next/og";
 // export const runtime = "edge";
 
 // Image metadata
-export const alt = "The TEDI Homepage";
+export const alt = "TEDI article preview";
 export const size = {
 	width: 1200,
 	height: 630,
@@ -19,7 +19,6 @@ export const contentType = "image/png";
 // Image generation
 export default async function Image({ params }: { params: { slug: string } }) {
 	const article = await getPost(params?.slug);
-	console.log(params?.slug, article);
 
 	return new ImageResponse(
 		(

@@ -4,7 +4,6 @@ import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { CldImage } from "next-cloudinary";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -12,7 +11,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { Bars3Icon } from "@heroicons/react/24/solid";
 import { stripeDonation } from "@/lib/serverActions";
@@ -25,13 +24,13 @@ const links = [
 	{ name: "Join Us", href: "/join-us" },
 ];
 
-export default function Header() {
+export default function Header({ logo }: { logo: string }) {
 	const { data: session, update: updateSession } = useSession();
 	const path = usePathname();
 
 	return (
-		<header className="fixed z-30 w-full border-b border-stone-200 bg-white/95 shadow-sm backdrop-blur-sm dark:border-stone-800 dark:bg-stone-950/95">
-			<div className="container mx-auto flex items-center justify-between px-4 py-3">
+		<header className="fixed top-0 z-30 h-16 w-full border-b border-stone-200 bg-white/95 shadow-sm dark:border-stone-800 dark:bg-stone-950/95">
+			<div className="container mx-auto flex h-full items-center justify-between gap-2 px-3 sm:px-4">
 				{/* Mobile menu */}
 				<Sheet>
 					<SheetTrigger asChild>
@@ -40,44 +39,56 @@ export default function Header() {
 							<span className="sr-only">Toggle Menu</span>
 						</Button>
 					</SheetTrigger>
-					<SheetContent side="left" className="sm:max-w-xs">
-						<nav className="grid gap-5 text-lg font-medium">
-							<Link href="/" className="flex items-center gap-3">
-								<CldImage width="36" height="36" src="logo" alt="TEDI Logo" className="h-9 w-9" />
-								<span className="font-bold text-green-700 dark:text-blue-400">TEDI</span>
-							</Link>
-							{links.map((link) => (
-								<Link
-									key={link.name}
-									href={link.href}
-									className={`${
-										link.href === path
-											? "font-semibold text-green-700 dark:text-green-400"
-											: "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200"
-									} flex items-center gap-4 px-2`}
-								>
-									{link.name}
+					<SheetContent side="left" className="sm:max-w-xs" aria-describedby={undefined}>
+						<SheetTitle className="sr-only">Site navigation</SheetTitle>
+						<nav aria-label="Main" className="grid gap-5 text-lg font-medium">
+							<SheetClose asChild>
+								<Link href="/" className="flex items-center gap-3">
+									<Image unoptimized width={36} height={36} src={logo} alt="" />
+									<span className="font-bold text-green-700 dark:text-blue-400">TEDI</span>
 								</Link>
+							</SheetClose>
+							{links.map((link) => (
+								<SheetClose key={link.name} asChild>
+									<Link
+										href={link.href}
+										prefetch={false}
+										aria-current={link.href === path ? "page" : undefined}
+										className={`${
+											link.href === path
+												? "font-semibold text-green-700 dark:text-green-400"
+												: "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200"
+										} flex items-center gap-4 px-2`}
+									>
+										{link.name}
+									</Link>
+								</SheetClose>
 							))}
 						</nav>
 					</SheetContent>
 				</Sheet>
 
 				{/* Logo */}
-				<Link href="/" className="flex items-center gap-2">
-					<CldImage width="36" height="36" src="logo" alt="TEDI Logo" className="h-9 w-9" />
-					<span className="hidden font-bold text-green-700 md:block dark:text-blue-400">
+				<Link
+					href="/"
+					aria-label="The Environmental Defense Initiative home"
+					className="flex shrink-0 items-center gap-2"
+				>
+					<Image unoptimized loading="eager" width={36} height={36} src={logo} alt="" />
+					<span className="hidden whitespace-nowrap font-bold text-green-700 lg:block dark:text-blue-400">
 						The Environmental Defense Initiative
 					</span>
 				</Link>
 
 				{/* Desktop nav */}
-				<nav className="flex items-center gap-1">
+				<nav aria-label="Main" className="flex items-center gap-1 whitespace-nowrap">
 					{links.map((link) => (
 						<Link
 							key={link.name}
 							href={link.href}
-							className={`hidden rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:block ${
+							prefetch={false}
+							aria-current={link.href === path ? "page" : undefined}
+							className={`hidden rounded-md px-2 py-1.5 text-sm font-medium transition-colors sm:block lg:px-3 ${
 								link.href === path
 									? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400"
 									: "text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200"
@@ -105,7 +116,7 @@ export default function Header() {
 										height={32}
 										alt={session.user.name ?? "User avatar"}
 									/>
-									<span className="hidden text-sm font-medium text-stone-700 xl:block dark:text-stone-300">
+									<span className="hidden max-w-32 truncate text-sm font-medium text-stone-700 xl:block dark:text-stone-300">
 										{session.user.name}
 									</span>
 								</div>
@@ -138,6 +149,7 @@ export default function Header() {
 					) : (
 						<Link
 							className="ml-1 inline-flex h-9 items-center justify-center rounded-md bg-blue-700 px-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-800 sm:px-4"
+							prefetch={false}
 							href={`/signin?redirect=${path}`}
 						>
 							Sign In

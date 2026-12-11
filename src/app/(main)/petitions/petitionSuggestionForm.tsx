@@ -46,9 +46,9 @@ export default function PetitionSuggestionForm() {
 		return (
 			<div className="rounded-2xl bg-white text-center dark:bg-stone-800">
 				<div className="mx-4 py-4 lg:py-8">
-					<h1 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
+					<h2 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
 						Thank You!
-					</h1>
+					</h2>
 					<h2 className="text-wrap text-center text-lg text-blue-700 dark:text-blue-400">
 						Your suggestion has been submitted. We&apos;ll review it and get back to you soon!
 					</h2>
@@ -59,9 +59,9 @@ export default function PetitionSuggestionForm() {
 	return (
 		<form className="w-full rounded-2xl bg-white dark:bg-stone-800" onSubmit={submitForm}>
 			<div className="mx-4 py-4 lg:py-8">
-				<h1 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
+				<h2 className="text-wrap py-6 text-center text-5xl font-bold text-green-700 dark:text-green-400">
 					Suggest a Petition
-				</h1>
+				</h2>
 				<h2 className="text-wrap text-center text-lg text-blue-700 dark:text-blue-400">
 					Help us create petitions that matter to your community
 				</h2>

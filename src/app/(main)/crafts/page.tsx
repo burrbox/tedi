@@ -1,6 +1,22 @@
-import { getCldImageUrl } from "next-cloudinary";
-import Image from "next/image";
+import { CloudinaryImage } from "@/components/cloudinary-image";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+	title: "Youth Sustainable Crafts Campaign",
+	description: "Learn how to host a sustainable crafts workshop for young people and explore eco-friendly craft ideas from TEDI.",
+	alternates: { canonical: "/crafts" },
+	openGraph: {
+		type: "website",
+		siteName: "The Environmental Defense Initiative",
+		title: "Youth Sustainable Crafts Campaign",
+		description: "Learn how to host a sustainable crafts workshop for young people and explore eco-friendly craft ideas from TEDI.",
+		url: "/crafts",
+	},
+};
+
+const imageSizes =
+	"(min-width: 1400px) 652px, (min-width: 768px) calc(50vw - 48px), calc(100vw - 32px)";
 
 export default function SustainableCraftsPage() {
 	return (
@@ -8,7 +24,7 @@ export default function SustainableCraftsPage() {
 			{/* Hero Section */}
 			<section className="relative flex items-center bg-white px-4 py-16 transition-colors duration-300 md:px-8 dark:bg-black">
 				<div className="container mx-auto grid items-center gap-8 md:grid-cols-2">
-					<div className="space-y-4" data-aos="fade-right">
+					<div className="space-y-4">
 						<h1 className="text-4xl font-bold leading-tight text-green-600 transition-colors duration-300 md:text-5xl dark:text-white">
 							Host Your Own
 							<br />
@@ -35,12 +51,16 @@ export default function SustainableCraftsPage() {
 							</Link>
 						</div>
 					</div>
-					<div className="relative h-64 overflow-hidden rounded-xl shadow-lg md:h-80 lg:h-96" data-aos="fade-left">
-						<Image
-							src={getCldImageUrl({ src: "nature/mountainWide", gravity: "south" })}
-							alt="Children engaged in sustainable crafts"
-							fill
-							className="object-cover"
+					<div className="relative h-64 overflow-hidden rounded-xl shadow-lg md:h-80 lg:h-96">
+						<CloudinaryImage
+							src="nature/mountainWide"
+							alt=""
+							width={680}
+							height={384}
+							sizes={imageSizes}
+							loading="eager"
+							fetchPriority="high"
+							className="h-full w-full object-cover"
 						/>
 					</div>
 				</div>
@@ -247,11 +267,13 @@ export default function SustainableCraftsPage() {
 							</div>
 						</div>
 						<div className="relative h-64 overflow-hidden rounded-xl shadow-lg md:h-96" data-aos="fade-left">
-							<Image
-								src={getCldImageUrl({ src: "nature/mountainWide", gravity: "south" })}
-								alt="Children doing sustainable crafts"
-								fill
-								className="object-cover"
+							<CloudinaryImage
+								src="nature/mountainWide"
+								alt=""
+								width={680}
+								height={384}
+								sizes={imageSizes}
+								className="h-full w-full object-cover"
 							/>
 						</div>
 					</div>

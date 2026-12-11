@@ -3,30 +3,16 @@
 import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import Stripe from "stripe";
 import { env } from "@/env";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 import { JWT } from "google-auth-library";
 import { petitions } from "@/lib/petitions";
-
-const postSummaryFields = {
-	title: true,
-	summary: true,
-	slug: true,
-	image: true,
-	author: true,
-	editor: true,
-	createdAt: true,
-	updatedAt: true,
-} as const;
-
-export async function getPosts() {
-	return db.post.findMany({
-		orderBy: { createdAt: "desc" },
-		select: postSummaryFields,
-	});
-}
+import { format } from "date-fns";
+import { getCldImageUrl } from "next-cloudinary";
+import { getPostAuthor } from "@/lib/utils";
 
 const blogCursorSchema = z.object({ createdAt: z.date(), slug: z.string().min(1) });
 const blogPageSize = 8;
@@ -39,11 +25,29 @@ export async function getBlogPage(cursor?: z.infer<typeof blogCursorSchema>) {
 		},
 		orderBy: [{ createdAt: "desc" }, { slug: "desc" }],
 		take: blogPageSize + 1,
-		select: postSummaryFields,
+		select: { title: true, summary: true, slug: true, image: true, author: true, createdAt: true },
 	});
-	const posts = results.slice(0, blogPageSize);
-	const last = posts.at(-1);
+	const last = results[blogPageSize - 1];
 	const nextCursor = results.length > blogPageSize && last ? { createdAt: last.createdAt, slug: last.slug } : null;
+	const posts = results.slice(0, blogPageSize).map((post) => {
+		const author = getPostAuthor(post);
+		return {
+			title: post.title,
+			summary: post.summary,
+			slug: post.slug,
+			image: post.image,
+			publishedAt: post.createdAt.toISOString(),
+			publishedDate: format(post.createdAt, "MMM d, yyyy"),
+			authorName: author.name,
+			authorAvatar: getCldImageUrl({
+				src: author.image ?? "utter",
+				width: 64,
+				height: 64,
+				crop: "thumb",
+				gravity: "face",
+			}),
+		};
+	});
 	return { posts, nextCursor };
 }
 
@@ -52,7 +56,7 @@ export async function getPostsFull() {
 }
 
 export async function getPost(slug: string) {
-	return db.post.findFirst({ where: { slug } });
+	return db.post.findUnique({ where: { slug } });
 }
 
 export async function addEmailSubscription(email: string) {
@@ -96,6 +100,11 @@ export async function upsertArticle(
 		update: article,
 		where: { slug: oldSlug },
 	});
+	revalidatePath("/blog");
+	revalidatePath(`/blog/${oldSlug}`);
+	if (oldSlug !== article.slug) revalidatePath(`/blog/${article.slug}`);
+	revalidatePath("/sitemap.xml");
+	revalidatePath("/api/rss");
 }
 
 const petitionSignatureSchema = z.object({

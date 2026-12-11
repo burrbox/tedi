@@ -7,6 +7,7 @@ import { SignOutButton } from "./sign-out-button";
 import { Shield, Mail, User, ExternalLink } from "lucide-react";
 
 export const metadata: Metadata = {
+	robots: { index: false, follow: false },
 	title: "Settings",
 	description: "Manage your TEDI account settings.",
 	alternates: { canonical: `${env.URL}/settings` },
